@@ -561,7 +561,7 @@ function viewWorks(){
   </div>
   ${rows.length?`<div class="ledger">${rows.map(j=>`
     <div class="entry">
-      <div class="l"><b>${esc(j.work)}${j.src==='bot'?' <span class="tag b" style="vertical-align:middle">бот</span>':''}</b><span>${fmtD(j.date)} · ${esc(j.car||'—')} · ${esc(j.customer)}${j.worker?' · '+esc(j.worker):''}</span></div>
+      <div class="l"><b>${esc(j.work)}${j.src==='photo'?' <span class="tag b" style="vertical-align:middle">фото</span>':j.src==='bot'?' <span class="tag b" style="vertical-align:middle">бот</span>':''}</b><span>${fmtD(j.date)} · ${esc(j.car||'—')} · ${esc(j.customer)}${j.worker?' · '+esc(j.worker):''}</span></div>
       <div class="r" style="display:flex;align-items:center;gap:8px">
         <span class="s mono">${fmtN(j.amount)}</span><span class="tag ${formTag(j.form)}">${esc(j.form)}</span>
         <button class="btn tiny" data-edit="${j.id}">✎</button><button class="btn tiny" data-del="${j.id}">✕</button></div>
