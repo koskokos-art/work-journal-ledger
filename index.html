@@ -264,7 +264,7 @@ function acceptPayment(customer,amount,date,form){
 
 /* ================= ui state & routing ================= */
 const ui={route:(location.hash.replace('#/','')||'feed').split('/')[0],sub:'', date:todayISO(), year:'',
-  works:{q:'',from:'',to:'',form:'',worker:''}, expenses:{from:'',to:'',cat:''}, salary:{from:'',to:''}, reports:{preset:'all',from:'',to:''}, refTab:'price'};
+  works:{q:'',from:'',to:'',form:'',worker:''}, expenses:{from:'',to:'',cat:''}, salary:{from:'',to:''}, reports:{preset:'all',from:'',to:''}, refTab:'price', photo:null, photoRows:[], photoStatus:'', photoDate:'', photoWorker:''};
 function go(r,sub){ location.hash='#/'+r+(sub?'/'+sub:''); }
 
 function render(){
@@ -276,7 +276,7 @@ function render(){
   document.getElementById('dateline').textContent = ui.route==='book' ? '' : (dt.getDate()+' '+MON_FULL[dt.getMonth()]+' '+dt.getFullYear());
   const dock=[['feed','Стрічка','M4 6h16M4 12h16M4 18h10'],['bookings','Записи','M4 5h16v15H4zM8 3v4M16 3v4M4 11h16'],['cash','Каса','M3 7h18v10H3zM7 12h.01M12 12h6'],['debts','Борги','M3 7h18v12H3zM3 7l9-4 9 4M16 13h2'],['more','Ще','M6 12h.01M12 12h.01M18 12h.01']];
   document.getElementById('dock').innerHTML = ui.route==='book' ? '' : dock.map(([k,l,p])=>`<button data-go="${k}" class="${ui.route===k||(k==='more'&&['more','analytics','price','settings','expenses','works','reports','salary','refs'].includes(ui.route))?'on':''}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</button>`).join('');
-  const views={feed:viewFeed,bookings:viewBookings,cash:viewCash,debts:viewDebts,expenses:viewExpenses,more:viewMore,analytics:viewAnalytics,price:viewPrice,settings:viewSettings,book:viewBook,works:viewWorks,reports:viewReports,salary:viewSalary,refs:viewRefs};
+  const views={feed:viewFeed,bookings:viewBookings,cash:viewCash,debts:viewDebts,expenses:viewExpenses,more:viewMore,analytics:viewAnalytics,price:viewPrice,settings:viewSettings,book:viewBook,works:viewWorks,reports:viewReports,salary:viewSalary,refs:viewRefs,photo:viewPhoto};
   document.getElementById('screen').innerHTML=(views[ui.route]||viewFeed)();
   if(ui.keepScroll){ ui.keepScroll=false; } else window.scrollTo(0,0);
 }
@@ -503,6 +503,9 @@ function viewSettings(){
   <h2 class="title">Налаштування</h2>
   <div class="frow"><div><label class="f">Телефон для запису</label><input id="set-phone" value="${esc(s.phone||'')}" placeholder="+380..."></div>
     <div><label class="f">Відсоток ЗП, %</label><input id="set-pct" type="number" min="0" max="100" value="${s.pct||30}"></div></div>
+  <div class="frow"><div><label class="f">AI-ключ для фото (OpenAI)</label><input id="set-aikey" type="password" value="${esc(s.aiKey||'')}" placeholder="sk-..."></div>
+    <div><label class="f">Модель</label><input id="set-aimodel" value="${esc(s.aiModel||'gpt-4o-mini')}"></div></div>
+  <div class="sub">Ключ зберігається лише в цьому браузері. З ним сайт сам читає рукописні фото (вигляд «Фото журналу»). Без ключа — вбудований OCR, він добре читає лише друкований текст.</div>
   <div class="frow1"><label class="f">Посилання для клієнта</label><input readonly value="${esc(bookUrl())}" onclick="this.select()"></div>
   <div class="actions"><button class="btn solid" data-act="save-settings">Зберегти</button></div>
   <div class="rule"></div>
@@ -546,7 +549,7 @@ function viewWorks(){
   <div class="sub">Усі виконані роботи · ${rows.length} шт · ${fmt(total)}</div>
   <div class="actions">
     <button class="btn solid" data-act="add-job">+ Робота</button>
-    <button class="btn" data-act="sync-bot">Оновити з бота</button>
+    <button class="btn" data-act="go-photo">📷 Фото журналу</button>
     <button class="btn" data-act="export-csv">Експорт CSV</button>
     <button class="btn" data-act="reset-works">Скинути фільтри</button>
   </div>
@@ -566,6 +569,75 @@ function viewWorks(){
   <div class="item" style="margin-top:10px"><div class="l"><b>Разом</b><span>${rows.length} робіт</span></div><div class="r"><span class="sum mono">${fmt(total)}</span><span style="display:block;color:var(--muted);font-size:12px">борг ${fmt(total-paid)}</span></div></div>`;
 }
 
+
+/* ============ фото журналу: розпізнавання ============ */
+let tesseractLoading=null;
+function loadTesseract(){
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  if(tesseractLoading) return tesseractLoading;
+  tesseractLoading=new Promise((res,rej)=>{
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    sc.onload=()=>res(window.Tesseract); sc.onerror=()=>rej(new Error('Немає доступу до CDN'));
+    document.head.appendChild(sc);
+  });
+  return tesseractLoading;
+}
+function viewPhoto(){
+  return `<h2 class="title">Фото журналу</h2>
+  <div class="sub">Завантаж фото аркуша — сайт розпізнає рядки. Далі перевір, поправ і додай у журнал.</div>
+  <div class="actions">
+    <button class="btn solid" data-act="photo-pick">📷 Вибрати фото</button>
+    ${ui.photo?`<button class="btn" data-act="photo-run">Розпізнати</button>`:''}
+    ${ui.photoRows.length?`<button class="btn" data-act="photo-save">Додати в журнал</button>`:''}
+  </div>
+  <input type="file" id="ph-file" accept="image/*" style="display:none">
+  ${ui.photo?`<div class="receipt" style="margin-bottom:12px;text-align:center"><img src="${ui.photo}" style="max-width:100%;max-height:360px;border-radius:10px"></div>`:''}
+  <div class="sub" id="ph-status">${esc(ui.photoStatus||'')}</div>
+  ${ui.photo?`<div class="frow"><div><label class="f">Дата</label><input type="date" id="ph-date" value="${ui.photoDate||todayISO()}"></div>
+   <div><label class="f">Майстер</label><input id="ph-worker" value="${esc(ui.photoWorker||'')}" placeholder="ПІБ"></div></div>`:''}
+  ${ui.photoRows.length?`<div class="sechead"><h3>Розпізнані рядки</h3><span class="mono" style="font-size:12px;color:var(--muted)">перевір і поправ</span></div>
+  ${photoRowsHtml()}`:''}`;
+}
+function photoRowsHtml(){
+  if(!ui.photoRows.length) return '';
+  return `<div class="ledger">${ui.photoRows.map((r,i)=>`
+    <div class="row" data-pi="${i}" style="flex-wrap:wrap;align-items:center;gap:8px">
+      <div class="t mono">${i+1}</div>
+      <div style="flex:2 1 200px"><input data-pf="work" value="${esc(r.work||'')}" placeholder="Робота" style="padding:6px 8px"></div>
+      <div style="flex:0 1 130px"><input data-pf="car" value="${esc(r.car||'')}" placeholder="Авто" style="padding:6px 8px"></div>
+      <div style="flex:0 1 130px"><input data-pf="customer" value="${esc(r.customer||'')}" placeholder="Клієнт" style="padding:6px 8px"></div>
+      <div style="flex:0 1 90px"><input data-pf="amount" type="number" value="${r.amount||''}" placeholder="Сума" style="padding:6px 8px"></div>
+      <div style="flex:0 1 110px"><select data-pf="form" style="padding:6px 8px">${['НАЛ','Б/Н','КАСКО','БОРГ'].map(f=>`<option ${f===r.form?'selected':''}>${f}</option>`).join('')}</select></div>
+      <button class="btn tiny" data-photo-del="${i}">✕</button>
+    </div>`).join('')}</div>
+  <div class="actions"><button class="btn" data-act="photo-addrow">+ рядок</button></div>`;
+}
+function ocrDate(text){
+  const m=(text||'').match(/(\d{1,2})[.\s\/](\d{1,2})(?:[.\s\/](\d{2,4}))?/);
+  if(!m) return todayISO();
+  let d=Number(m[1]), mo=Number(m[2]);
+  if(d>31||mo>12||!d||!mo) return todayISO();
+  const y=m[3]?Number(m[3]):Number(todayISO().slice(0,4)); const yy=(y<100?2000+y:y);
+  return yy+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+}
+function parseOcrText(text){
+  const lines=(text||'').split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  const rows=[];
+  for(const ln of lines){
+    if(/журнал|найменування|замовник|форма|сума|п\.п|працівник|проведення/i.test(ln)) continue;
+    const am=ln.match(/(\d{2,5})(?!\d)/g);
+    if(!am) continue;
+    const amount=Number(am[am.length-1].replace(/\s/g,''));
+    if(!amount||amount<20||amount>200000) continue;
+    let form='НАЛ';
+    if(/(без|б\/?н|карт|каско|безгот)/i.test(ln)) form='КАСКО';
+    const work=ln.replace(/(\d{2,5})(?!\d)\s*$/,'').replace(/^\s*\d+[.)]?\s*/,'').replace(/(чол|нал|без|б\/?н|карт|каско|борг)\.?/ig,'').replace(/\s+/g,' ').trim();
+    rows.push({work:work||'—',car:'',customer:'',amount,form});
+  }
+  return rows;
+}
+
 async function syncBot(){
   try{
     const r=await fetch('bot-data.json?t='+Date.now(),{cache:'no-store'});
@@ -581,8 +653,78 @@ async function syncBot(){
         upd++;
       } else { state.jobs.push({...j}); added++; }
     }
-    save(); render(); toast(`З бота: додано ${added}, оновлено ${upd}`);
+    save(); if(added||upd){ if(ui.route==='works'||ui.route==='feed') render(); if(added) toast(`Фото з бота: додано ${added}`); }
   }catch(e){ toast('Немає даних з бота: '+e.message); }
+}
+
+async function runPhotoOcr(){
+  if(!ui.photo){ toast('Спочатку вибери фото'); return; }
+  if((state.settings.aiKey||'').trim()){
+    ui.photoStatus='Розпізнаю через AI…'; render();
+    try{ await aiPhotoOcr(); return; }catch(err){ toast('AI: '+err.message+'. Пробую OCR у браузері…'); }
+  }
+  return runTesseractOcr();
+}
+function compressPhoto(dataUrl,max){
+  return new Promise(res=>{
+    const im=new Image();
+    im.onload=()=>{ const k=Math.min(1,max/Math.max(im.width,im.height)); const c=document.createElement('canvas');
+      c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      res(c.toDataURL('image/jpeg',0.82)); };
+    im.onerror=()=>res(dataUrl); im.src=dataUrl;
+  });
+}
+async function aiPhotoOcr(){
+  const key=(state.settings.aiKey||'').trim();
+  const model=(state.settings.aiModel||'gpt-4o-mini').trim();
+  const img=await compressPhoto(ui.photo,1600);
+  const prompt='Ти розпізнаєш рукописний «Журнал обліку виконаних робіт» (автомийка/шиномонтаж, українською). Поверни ЛИШЕ JSON без пояснень: {"date":"РРРР-ММ-ДД","worker":"ПІБ майстра","rows":[{"work":"назва роботи","car":"","customer":"","amount":150,"form":"НАЛ"}]}. form: НАЛ (готівка/чол), Б/Н, КАСКО (карта/каско), БОРГ (не оплачено). Рік — 2026, якщо не вказано. Числа — як у графі «Сума».';
+  const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:JSON.stringify({model,messages:[{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:img}}]}],temperature:0})});
+  if(!r.ok){ let t=''; try{ const e=await r.json(); t=e.error&&e.error.message?e.error.message:''; }catch(e){} throw new Error('HTTP '+r.status+(t?' '+t:'')); }
+  const d=await r.json();
+  let txt=(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'';
+  txt=txt.trim().replace(/^```(?:json)?/i,'').replace(/```$/,'');
+  const m=txt.match(/\{[\s\S]*\}/); if(m) txt=m[0];
+  const j=JSON.parse(txt);
+  ui.photoRows=(j.rows||[]).map(x=>({work:String(x.work||''),car:String(x.car||''),customer:String(x.customer||''),amount:Number(x.amount)||0,form:['НАЛ','Б/Н','КАСКО','БОРГ'].includes(x.form)?x.form:'НАЛ'}));
+  if(j.date) ui.photoDate=j.date;
+  if(j.worker) ui.photoWorker=j.worker;
+  ui.photoStatus='AI розпізнав рядків: '+ui.photoRows.length+'. Перевір і поправ.';
+  render();
+}
+async function runTesseractOcr(){
+  ui.photoStatus='Розпізнаю…'; render();
+  try{
+    const T=await loadTesseract();
+    const { data }=await T.recognize(ui.photo,'ukr+rus',{ logger:m=>{ if(m.status==='recognizing text'){ const el=document.getElementById('ph-status'); if(el) el.textContent='Розпізнаю… '+Math.round(m.progress*100)+'%'; } } });
+    ui.photoRows=parseOcrText(data.text);
+    ui.photoDate=ocrDate(data.text);
+    const wl=(data.text||'').split('\n').map(x=>x.trim()).find(x=>/працівник/i.test(x))||'';
+    ui.photoWorker=wl.replace(/.*працівник[а-яіїє]*\.?\s*/i,'').replace(/[^А-Яа-яІіЇїЄєҐґ'’\- ]/g,'').trim();
+    ui.photoStatus=ui.photoRows.length? `Знайдено рядків: ${ui.photoRows.length}. Перевір суми й назви.` : 'Нічого не вдалося прочитати — додай рядки вручну.';
+    render();
+  }catch(err){
+    ui.photoStatus='Помилка розпізнавання: '+err.message;
+    render();
+  }
+}
+function savePhotoRows(){
+  const rows=[...document.querySelectorAll('[data-pi]')].map(el=>{
+    const g=k=>{const i=el.querySelector('[data-pf="'+k+'"]'); return i?i.value.trim():'';};
+    return {work:g('work'),car:g('car'),customer:g('customer')||'Роздріб',amount:Number(g('amount'))||0,form:g('form')||'НАЛ'};
+  }).filter(r=>r.amount>0);
+  if(!rows.length){ toast('Немає рядків із сумою'); return; }
+  const di=document.getElementById('ph-date'); const date=(di&&di.value)||ui.photoDate||todayISO();
+  const wi=document.getElementById('ph-worker'); const worker=(wi&&wi.value.trim())||'';
+  let added=0;
+  rows.forEach(r=>{
+    state.jobs.push({id:uid('Ф'),date,work:r.work||'—',car:r.car,customer:r.customer,amount:r.amount,form:r.form,
+      paid:r.form==='НАЛ'?r.amount:0,paidDate:r.form==='НАЛ'?date:null,worker:worker||(state.workers[0]?state.workers[0].name:''),note:'з фото',src:'photo'});
+    added++;
+  });
+  save(); ui.photoRows=[]; ui.photo=null; ui.photoStatus='';
+  go('works'); render(); toast('Додано з фото: '+added);
 }
 function bookUrl(){ return location.href.split('#')[0].replace(/index\.html$/,'')+'book.html'; }
 function exportCSV(){
@@ -830,6 +972,8 @@ function printBookings(){
 
 /* ================= events ================= */
 document.addEventListener('click',e=>{
+  const pd=e.target.closest('[data-photo-del]');
+  if(pd){ ui.photoRows.splice(Number(pd.dataset.photoDel),1); render(); return; }
   const t=e.target.closest('[data-go],[data-act],[data-bk-confirm],[data-bk-done],[data-bk-edit],[data-bk-del],[data-pay],[data-report],[data-edit],[data-del],[data-exp-ok],[data-exp-del],[data-price-del],[data-cust-del],[data-worker-del],[data-cat-del]');
   if(!t) return;
   const d=t.dataset;
@@ -864,12 +1008,16 @@ document.addEventListener('click',e=>{
   if(act==='open-cash'){ go('cash'); }
   if(act==='copy-book-link'){ const url=bookUrl(); navigator.clipboard?.writeText(url).then(()=>toast('Посилання скопійовано')).catch(()=>prompt('Посилання:',url)); }
   if(act==='an-year'){ ui.year=d.year; render(); }
-  if(act==='save-settings'){ state.settings.phone=document.getElementById('set-phone').value.trim(); state.settings.pct=Math.max(0,Math.min(100,Number(document.getElementById('set-pct').value)||0)); save(); toast('Збережено'); render(); }
+  if(act==='save-settings'){ state.settings.phone=document.getElementById('set-phone').value.trim(); state.settings.pct=Math.max(0,Math.min(100,Number(document.getElementById('set-pct').value)||0)); const k=document.getElementById('set-aikey'); if(k) state.settings.aiKey=k.value.trim(); const m=document.getElementById('set-aimodel'); if(m) state.settings.aiModel=m.value.trim(); save(); toast('Збережено'); render(); }
   if(act==='export-json'){ const blob=new Blob([JSON.stringify(state)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='drive-backup-'+todayISO()+'.json'; a.click(); }
   if(act==='import-json'){ const inp=document.createElement('input'); inp.type='file'; inp.accept='.json'; inp.onchange=()=>{const f=inp.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const s=JSON.parse(r.result); if(!Array.isArray(s.jobs))throw new Error('не схоже на журнал'); state=s; save(); render(); toast('Імпортовано');}catch(err){toast('Помилка: '+err.message);} }; r.readAsText(f);}; inp.click(); }
   if(act==='reset-demo'){ if(confirm('Скинути до демо?')){ state=fresh(); save(); render(); } }
   if(act==='export-csv') exportCSV();
-  if(act==='sync-bot') syncBot();
+  if(act==='go-photo'){ go('photo'); render(); }
+  if(act==='photo-pick'){ const f=document.getElementById('ph-file'); if(f) f.click(); }
+  if(act==='photo-run'){ runPhotoOcr(); }
+  if(act==='photo-addrow'){ ui.photoRows.push({work:'',car:'',customer:'',amount:'',form:'НАЛ'}); render(); }
+  if(act==='photo-save'){ savePhotoRows(); }
   if(act==='reset-works'){ ui.works={q:'',from:'',to:'',form:'',worker:''}; render(); }
   if(act==='preset'){ applyPreset(d.preset); render(); }
   if(act==='print-report') printReport();
@@ -895,6 +1043,12 @@ document.addEventListener('input',e=>{
   if(id==='w-q'){ ui.works.q=e.target.value; ui.keepScroll=true; render(); const i=document.getElementById('w-q'); if(i){i.focus(); i.setSelectionRange(i.value.length,i.value.length);} }
 });
 document.addEventListener('change',e=>{
+  if(e.target.id==='ph-file'){
+    const f=e.target.files&&e.target.files[0]; if(!f) return;
+    const rd=new FileReader();
+    rd.onload=()=>{ ui.photo=rd.result; ui.photoRows=[]; ui.photoStatus='Фото завантажено. Натисни «Розпізнати».'; render(); };
+    rd.readAsDataURL(f); return;
+  }
   const id=e.target.id;
   if(id==='w-from'){ ui.works.from=e.target.value; render(); }
   if(id==='w-to'){ ui.works.to=e.target.value; render(); }
@@ -929,6 +1083,7 @@ document.addEventListener('submit',e=>{
   }
 });
 render();
+setTimeout(()=>{ try{ syncBot(); }catch(e){} }, 400);
 </script>
 </body>
 </html>
