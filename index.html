@@ -214,6 +214,8 @@ let state;
 try{ state=JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ state=null; }
 if(!state || state.v!==1 || !Array.isArray(state.jobs)) state=fresh();
 function save(){ try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){ toast('Не збережено: '+e.message); } }
+if(state.settings && state.settings.ocrUrl===undefined){ state.settings.ocrUrl='https://professor-sea-pump-modeling.trycloudflare.com'; try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){} }
+
 
 /* ================= utils ================= */
 const nf=new Intl.NumberFormat('uk-UA');
@@ -660,16 +662,29 @@ async function syncBot(){
 
 async function endpointPhotoOcr(url){
   const img=await compressPhoto(ui.photo,1600);
-  ui.photoStatus='Розпізнаю через OCR-сервер…'; render();
-  const r=await fetch(url.replace(/\/$/,'')+'/ocr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:img})});
+  ui.photoStatus='Розпізнаю через сервер…'; render();
+  const base=url.replace(/\/$/,'');
+  const r=await fetch(base+'/ocr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:img})});
   if(!r.ok) throw new Error('HTTP '+r.status);
-  const j=await r.json();
-  if(j.error) throw new Error(j.error);
-  ui.photoRows=(j.rows||[]).map(x=>({work:String(x.work||''),car:String(x.car||''),customer:String(x.customer||''),amount:Number(x.amount)||0,form:['НАЛ','Б/Н','КАСКО','БОРГ'].includes(x.form)?x.form:'НАЛ'}));
-  if(j.date) ui.photoDate=j.date;
-  if(j.worker) ui.photoWorker=j.worker;
-  ui.photoStatus='Сервер розпізнав рядків: '+ui.photoRows.length+'. Перевір і поправ.';
-  render();
+  const j0=await r.json();
+  if(j0.error) throw new Error(j0.error);
+  const id=j0.id; if(!id) throw new Error('no id');
+  for(let i=0;i<150;i++){
+    await new Promise(z=>setTimeout(z,2000));
+    const p=await fetch(base+'/ocr/'+id);
+    const j=await p.json();
+    if(j.status==='done'){
+      const res=j.result||{};
+      ui.photoRows=(res.rows||[]).map(x=>({work:String(x.work||''),car:String(x.car||''),customer:String(x.customer||''),amount:Number(x.amount)||0,form:['НАЛ','Б/Н','КАСКО','БОРГ'].includes(x.form)?x.form:'НАЛ'}));
+      if(res.date) ui.photoDate=res.date;
+      if(res.worker) ui.photoWorker=res.worker;
+      ui.photoStatus='Сервер розпізнав рядків: '+ui.photoRows.length+'. Перевір і поправ.';
+      render(); return;
+    }
+    if(j.status==='error') throw new Error(j.error||'помилка сервера');
+    const el=document.getElementById('ph-status'); if(el) el.textContent='Розпізнаю через сервер… '+(i*2)+' с';
+  }
+  throw new Error('таймаут сервера');
 }
 async function runPhotoOcr(){
   if(!ui.photo){ toast('Спочатку вибери фото'); return; }
