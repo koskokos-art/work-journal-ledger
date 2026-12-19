@@ -458,8 +458,8 @@ function viewMore(){
   <h2 class="title">Ще</h2>
   <div class="sub">Усі розділи обліку</div>
   ${items.map(([r,t,sub])=>`<div class="item" data-go="${r}" style="cursor:pointer"><div class="l"><b>${t}</b><span>${sub}</span></div><div class="r muted">→</div></div>`).join('')}
-  <div class="item" data-act="copy-book-link" style="cursor:pointer"><div class="l"><b>Посилання для клієнта</b><span>форма запису</span></div><div class="r muted">→</div></div>
-  <div class="item" data-go="book" style="cursor:pointer"><div class="l"><b>Відкрити форму запису</b><span>сторінка для клієнта</span></div><div class="r muted">→</div></div>`;
+  <div class="item" data-act="copy-book-link" style="cursor:pointer"><div class="l"><b>Посилання для клієнта</b><span>book.html — копіює і показує</span></div><div class="r muted">→</div></div>
+  <a class="item" href="book.html" target="_blank" style="text-decoration:none;color:inherit"><div class="l"><b>Відкрити форму запису</b><span>сторінка для клієнта</span></div><div class="r muted">→</div></a>`;
 }
 
 function viewAnalytics(){
@@ -502,7 +502,7 @@ function viewSettings(){
   <h2 class="title">Налаштування</h2>
   <div class="frow"><div><label class="f">Телефон для запису</label><input id="set-phone" value="${esc(s.phone||'')}" placeholder="+380..."></div>
     <div><label class="f">Відсоток ЗП, %</label><input id="set-pct" type="number" min="0" max="100" value="${s.pct||30}"></div></div>
-  <div class="frow1"><label class="f">Посилання для клієнта</label><input readonly value="${esc(location.href.split('#')[0]+'#/book')}" onclick="this.select()"></div>
+  <div class="frow1"><label class="f">Посилання для клієнта</label><input readonly value="${esc(bookUrl())}" onclick="this.select()"></div>
   <div class="actions"><button class="btn solid" data-act="save-settings">Зберегти</button></div>
   <div class="rule"></div>
   <div class="actions">
@@ -564,6 +564,7 @@ function viewWorks(){
   <div class="item" style="margin-top:10px"><div class="l"><b>Разом</b><span>${rows.length} робіт</span></div><div class="r"><span class="sum mono">${fmt(total)}</span><span style="display:block;color:var(--muted);font-size:12px">борг ${fmt(total-paid)}</span></div></div>`;
 }
 
+function bookUrl(){ return location.href.split('#')[0].replace(/index\.html$/,'')+'book.html'; }
 function exportCSV(){
   const rows=worksFiltered();
   const head=['ID','Дата','Робота','Машина','Клієнт','Сума','Форма','Оплачено','Дата оплати','Майстер','Примітка'];
@@ -841,7 +842,7 @@ document.addEventListener('click',e=>{
   if(act==='day-prev'){ ui.date=isoShiftBy(ui.date,-1); render(); }
   if(act==='day-next'){ ui.date=isoShiftBy(ui.date,1); render(); }
   if(act==='open-cash'){ go('cash'); }
-  if(act==='copy-book-link'){ const url=location.href.split('#')[0]+'#/book'; navigator.clipboard?.writeText(url).then(()=>toast('Посилання скопійовано')).catch(()=>prompt('Посилання:',url)); }
+  if(act==='copy-book-link'){ const url=bookUrl(); navigator.clipboard?.writeText(url).then(()=>toast('Посилання скопійовано')).catch(()=>prompt('Посилання:',url)); }
   if(act==='an-year'){ ui.year=d.year; render(); }
   if(act==='save-settings'){ state.settings.phone=document.getElementById('set-phone').value.trim(); state.settings.pct=Math.max(0,Math.min(100,Number(document.getElementById('set-pct').value)||0)); save(); toast('Збережено'); render(); }
   if(act==='export-json'){ const blob=new Blob([JSON.stringify(state)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='drive-backup-'+todayISO()+'.json'; a.click(); }

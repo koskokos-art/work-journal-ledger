@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Запис на обслуговування — Автомайстерня «Драйв»</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e6e8ee;--accent:#0f766e;--accent-soft:#e6f4f1}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#eef9f7 0,#f4f5f7 280px);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:28px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:0 10px 30px rgba(16,24,40,.06)}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;padding:10px 12px;outline:none;border-radius:10px;font:inherit;color:inherit}
+input:focus,select:focus{border-color:#9fd3cb;box-shadow:0 0 0 3px rgba(15,118,110,.1)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.row1{margin-bottom:12px}
+button.go{width:100%;border:0;background:var(--accent);color:#fff;padding:13px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;margin-top:6px}
+button.go:hover{background:#0c665f}
+.ok{display:none;margin-top:16px;background:var(--accent-soft);border-radius:14px;padding:14px}
+.ok.on{display:block}
+.ok b{display:block;margin-bottom:4px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns a,.btns button{display:inline-flex;align-items:center;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;border-radius:10px;font-size:13px;text-decoration:none;cursor:pointer}
+.btns a.prim{background:var(--accent);border-color:var(--accent);color:#fff}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="kicker">Запис на обслуговування</div>
+    <h1>Автомайстерня «Драйв»</h1>
+    <div class="sub">Заповніть форму — ми звʼяжемося і підтвердимо час.</div>
+    <form id="f">
+      <div class="row">
+        <div><label>Імʼя</label><input name="name" required autocomplete="name"></div>
+        <div><label>Телефон</label><input name="phone" type="tel" required autocomplete="tel" placeholder="+380"></div>
+      </div>
+      <div class="row">
+        <div><label>Авто</label><input name="car" placeholder="марка / модель"></div>
+        <div><label>Послуга</label>
+          <select name="service">
+            <option>Шиномонтаж R13–R16, 4 колеса</option>
+            <option>Шиномонтаж R17–R18, 4 колеса</option>
+            <option>Шиномонтаж R19–R21, 4 колеса</option>
+            <option>Зняття / установка колеса</option>
+            <option>Балансування 1 колеса</option>
+            <option>Ремонт шини (пластир)</option>
+            <option>Підкачка шини</option>
+            <option>Хімчистка салону</option>
+            <option>Пилосос салону</option>
+            <option>Полировка фар (пара)</option>
+            <option>Заміна масла (робота)</option>
+            <option>Заправка кондиціонера</option>
+            <option>Інше</option>
+          </select></div>
+      </div>
+      <div class="row">
+        <div><label>Дата</label><input name="date" type="date" required></div>
+        <div><label>Час</label><input name="time" type="time" value="10:00"></div>
+      </div>
+      <div class="row1"><label>Коментар</label><input name="note"></div>
+      <button class="go" type="submit">Записатися</button>
+    </form>
+    <div class="ok" id="ok">
+      <b>Заявку прийнято ✓</b>
+      <span id="sum" style="font-size:13px;color:#374151"></span>
+      <div class="btns" id="btns"></div>
+    </div>
+  </div>
+</div>
+<script>
+const PHONE='+380'; // номер майстерні для дзвінка (можна змінити)
+const f=document.getElementById('f'), ok=document.getElementById('ok'), sum=document.getElementById('sum'), btns=document.getElementById('btns');
+const d=new Date(); const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+f.date.value=iso;
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=o=>String(new FormData(f).get(o)||'').trim();
+  const b={name:v('name'),phone:v('phone'),car:v('car'),service:v('service'),date:v('date'),time:v('time'),note:v('note')};
+  const text=`Заявка на запис: ${b.name}, ${b.phone}, ${b.car||'авто не вказано'}, ${b.service}, ${b.date} ${b.time}${b.note?', '+b.note:''}`;
+  try{ const all=JSON.parse(localStorage.getItem('book_requests')||'[]'); all.push({...b,at:new Date().toISOString()}); localStorage.setItem('book_requests',JSON.stringify(all)); }catch(err){}
+  sum.textContent=`${b.service} · ${b.date} ${b.time}`;
+  btns.innerHTML=`
+    <a class="prim" target="_blank" href="https://t.me/share/url?url=&text=${encodeURIComponent(text)}">Надіслати в Telegram</a>
+    <a target="_blank" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a>
+    <button type="button" id="cp">Скопіювати</button>`;
+  ok.classList.add('on');
+  document.getElementById('cp').addEventListener('click',()=>{navigator.clipboard.writeText(text).then(()=>{document.getElementById('cp').textContent='Скопійовано';});});
+  f.reset(); f.date.value=iso; f.time.value='10:00';
+  ok.scrollIntoView({behavior:'smooth',block:'center'});
+});
+</script>
+</body>
+</html>
