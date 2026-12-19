@@ -546,6 +546,7 @@ function viewWorks(){
   <div class="sub">Усі виконані роботи · ${rows.length} шт · ${fmt(total)}</div>
   <div class="actions">
     <button class="btn solid" data-act="add-job">+ Робота</button>
+    <button class="btn" data-act="sync-bot">Оновити з бота</button>
     <button class="btn" data-act="export-csv">Експорт CSV</button>
     <button class="btn" data-act="reset-works">Скинути фільтри</button>
   </div>
@@ -557,7 +558,7 @@ function viewWorks(){
   </div>
   ${rows.length?`<div class="ledger">${rows.map(j=>`
     <div class="entry">
-      <div class="l"><b>${esc(j.work)}</b><span>${fmtD(j.date)} · ${esc(j.car||'—')} · ${esc(j.customer)}${j.worker?' · '+esc(j.worker):''}</span></div>
+      <div class="l"><b>${esc(j.work)}${j.src==='bot'?' <span class="tag b" style="vertical-align:middle">бот</span>':''}</b><span>${fmtD(j.date)} · ${esc(j.car||'—')} · ${esc(j.customer)}${j.worker?' · '+esc(j.worker):''}</span></div>
       <div class="r" style="display:flex;align-items:center;gap:8px">
         <span class="s mono">${fmtN(j.amount)}</span><span class="tag ${formTag(j.form)}">${esc(j.form)}</span>
         <button class="btn tiny" data-edit="${j.id}">✎</button><button class="btn tiny" data-del="${j.id}">✕</button></div>
@@ -565,6 +566,24 @@ function viewWorks(){
   <div class="item" style="margin-top:10px"><div class="l"><b>Разом</b><span>${rows.length} робіт</span></div><div class="r"><span class="sum mono">${fmt(total)}</span><span style="display:block;color:var(--muted);font-size:12px">борг ${fmt(total-paid)}</span></div></div>`;
 }
 
+async function syncBot(){
+  try{
+    const r=await fetch('bot-data.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    let added=0, upd=0;
+    for(const j of (d.jobs||[])){
+      const cur=state.jobs.find(x=>x.id===j.id);
+      if(cur){
+        const wasPaid=cur.paid||0;
+        Object.assign(cur,j);
+        if(j.form==='НАЛ'){cur.paid=j.amount;cur.paidDate=j.date;} else if(wasPaid>0){cur.paid=Math.min(wasPaid,j.amount);}
+        upd++;
+      } else { state.jobs.push({...j}); added++; }
+    }
+    save(); render(); toast(`З бота: додано ${added}, оновлено ${upd}`);
+  }catch(e){ toast('Немає даних з бота: '+e.message); }
+}
 function bookUrl(){ return location.href.split('#')[0].replace(/index\.html$/,'')+'book.html'; }
 function exportCSV(){
   const rows=worksFiltered();
@@ -850,6 +869,7 @@ document.addEventListener('click',e=>{
   if(act==='import-json'){ const inp=document.createElement('input'); inp.type='file'; inp.accept='.json'; inp.onchange=()=>{const f=inp.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const s=JSON.parse(r.result); if(!Array.isArray(s.jobs))throw new Error('не схоже на журнал'); state=s; save(); render(); toast('Імпортовано');}catch(err){toast('Помилка: '+err.message);} }; r.readAsText(f);}; inp.click(); }
   if(act==='reset-demo'){ if(confirm('Скинути до демо?')){ state=fresh(); save(); render(); } }
   if(act==='export-csv') exportCSV();
+  if(act==='sync-bot') syncBot();
   if(act==='reset-works'){ ui.works={q:'',from:'',to:'',form:'',worker:''}; render(); }
   if(act==='preset'){ applyPreset(d.preset); render(); }
   if(act==='print-report') printReport();
