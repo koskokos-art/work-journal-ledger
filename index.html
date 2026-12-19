@@ -6,123 +6,124 @@
 <title>Драйв — облік робіт</title>
 <style>
 :root{
-  --paper:#efe8da; --sheet:#fffdf6; --ink:#1b1a15; --muted:#7c7566; --line:#d8cfba;
-  --accent:#b23a1a; --green:#1d6b45; --blue:#2a4d7a;
+  --bg:#f4f5f7; --card:#ffffff; --ink:#111827; --muted:#6b7280; --line:#e6e8ee;
+  --accent:#0f766e; --accent-soft:#e6f4f1; --ok:#0e9f6e; --bad:#e02424; --warn:#c27803; --r:16px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--paper);color:var(--ink);font:15px/1.5 Georgia,"Times New Roman",serif;-webkit-font-smoothing:antialiased;padding-bottom:110px}
-h1,h2,h3{margin:0;font-weight:normal}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:112px}
+h1,h2,h3{margin:0;font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
-a{color:var(--accent)}
-.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
-/* ---- masthead ---- */
-.masthead{max-width:860px;margin:0 auto;padding:26px 20px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:14px}
-.brand{font-size:26px;letter-spacing:4px}
-.brand span{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted);display:block;margin-top:2px}
-.dateline{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);text-align:right}
-.screen{max-width:860px;margin:0 auto;padding:6px 20px 30px}
-/* ---- dock ---- */
-.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1b1a15;border-radius:18px;padding:6px;display:flex;gap:2px;box-shadow:0 12px 34px rgba(0,0,0,.28);z-index:60}
-.dock button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:#b8b2a4;padding:8px 14px;border-radius:13px;cursor:pointer;font:11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.4px}
+a{color:var(--accent);text-decoration:none}
+.mono{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+/* masthead */
+.masthead{max-width:880px;margin:0 auto;padding:26px 20px 6px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.brand{font-size:19px;font-weight:650;letter-spacing:-.2px}
+.brand span{font-size:12px;font-weight:400;color:var(--muted);display:block;margin-top:1px}
+.dateline{font-size:12px;color:var(--muted);text-align:right}
+.screen{max-width:880px;margin:0 auto;padding:4px 20px 30px}
+/* dock */
+.dock{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#fff;border:1px solid var(--line);border-radius:22px;padding:6px;display:flex;gap:2px;box-shadow:0 10px 30px rgba(17,24,39,.12);z-index:60}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;color:#94a3b8;padding:8px 14px;border-radius:16px;cursor:pointer;font:11px/1.2 inherit;font-weight:500}
 .dock button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.dock button.on{background:#efe8da;color:#1b1a15}
-/* ---- typography ---- */
-.kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-h2.title{font-size:30px;letter-spacing:-.3px;margin:2px 0 4px}
-h2.title i{font-style:italic;color:var(--accent)}
-.sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.dock button:hover{color:#475569}
+.dock button.on{background:var(--accent-soft);color:var(--accent)}
+/* typography */
+.kicker{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+h2.title{font-size:26px;letter-spacing:-.4px;margin:2px 0 2px}
+h2.title i{font-style:normal;color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin-bottom:14px}
 .rule{height:1px;background:var(--line);margin:18px 0}
-/* ---- summary strip ---- */
-.strip{display:flex;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 0;margin:14px 0 18px;gap:0}
-.strip div{flex:1;padding:0 14px;border-left:1px solid var(--line)}
-.strip div:first-child{border-left:0;padding-left:0}
-.strip .l{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
-.strip .v{font-size:26px;margin-top:4px;letter-spacing:-.5px}
-.strip .v.red{color:var(--accent)} .strip .v.green{color:var(--green)}
-/* ---- sections ---- */
+/* strip of numbers */
+.strip{display:flex;gap:10px;margin:14px 0 16px;flex-wrap:wrap}
+.strip > div{flex:1;min-width:120px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.strip .l{font-size:11px;color:var(--muted);margin-bottom:4px}
+.strip .v{font-size:22px;font-weight:650;letter-spacing:-.5px}
+.strip .v.red{color:var(--bad)} .strip .v.green{color:var(--ok)}
+/* sections */
 .sechead{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px}
-.sechead h3{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
-.sechead a{font-size:12px;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px;cursor:pointer}
-/* ---- ledger rows ---- */
-.ledger{background:var(--sheet);border:1px solid var(--line);border-radius:4px;box-shadow:0 1px 0 #dfd6c2}
-.row{display:flex;align-items:baseline;gap:12px;padding:11px 14px;border-bottom:1px solid #efe8da}
+.sechead h3{font-size:13px;color:#374151;font-weight:600}
+.sechead a{font-size:12px;color:var(--accent);cursor:pointer}
+/* ledger rows -> soft cards */
+.ledger{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row{display:flex;align-items:baseline;gap:12px;padding:12px 16px;border-bottom:1px solid #f1f2f6}
 .row:last-child{border-bottom:0}
-.row .t{width:52px;flex:0 0 52px;color:var(--muted);font-size:13px}
+.row .t{width:50px;flex:0 0 50px;color:var(--muted);font-size:13px}
 .row .b{flex:1;min-width:0}
-.row .b b{font-weight:normal;font-size:15px}
+.row .b b{font-weight:600;font-size:14px}
 .row .b span{display:block;color:var(--muted);font-size:12px;margin-top:1px}
-.row .amt{white-space:nowrap;font-size:15px}
-.row .amt.red{color:var(--accent)}
-.row .dt{width:11px;height:11px;border-radius:50%;flex:0 0 11px;margin-top:6px}
-.dot-nal{background:var(--green)} .dot-bn{background:var(--blue)} .dot-kasko{background:#6b4a9e} .dot-borg{background:var(--accent)}
-.entry{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 14px;border-bottom:1px solid #efe8da}
+.row .amt{white-space:nowrap}
+.row .dt{display:none}
+.entry{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f1f2f6}
 .entry:last-child{border-bottom:0}
+.entry:hover,.row:hover{background:#fafbfc}
 .entry .l{min-width:0}
-.entry .l b{font-weight:normal;font-size:15px}
-.entry .l span{display:block;color:var(--muted);font-size:12px}
+.entry .l b{font-weight:600;font-size:14px}
+.entry .l span{display:block;color:var(--muted);font-size:12px;margin-top:1px}
 .entry .r{text-align:right;white-space:nowrap}
-.entry .r .s{font-size:15px}
-/* ---- tag ---- */
-.tag{display:inline-block;font:10px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:4px 7px;border-radius:3px;border:1px solid currentColor}
-.tag.n{color:var(--muted)} .tag.ok{color:var(--green);border-color:rgba(29,107,69,.4);background:rgba(29,107,69,.06)}
-.tag.w{color:var(--accent);border-color:rgba(178,58,26,.4);background:rgba(178,58,26,.06)}
-.tag.b{color:var(--blue);border-color:rgba(42,77,122,.4);background:rgba(42,77,122,.06)}
-/* ---- buttons (square, editorial) ---- */
-.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ink);background:transparent;padding:7px 12px;border-radius:3px;cursor:pointer;font:13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.3px}
-.btn:hover{background:#1b1a15;color:var(--sheet)}
-.btn.solid{background:var(--ink);color:var(--sheet)}
-.btn.solid:hover{background:var(--accent);border-color:var(--accent)}
-.btn.acc{border-color:var(--accent);color:var(--accent)}
-.btn.acc:hover{background:var(--accent);color:var(--sheet)}
-.btn.tiny{padding:4px 8px;font-size:11px}
+.entry .r .s{font-size:14px;font-weight:600}
+/* tag */
+.tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;padding:3px 7px;border-radius:6px;border:0}
+.tag.n{background:#f1f3f6;color:#64748b}
+.tag.ok{background:#e6f5ee;color:#0e9f6e}
+.tag.w{background:#fdf1e3;color:#c27803}
+.tag.b{background:#e8effc;color:#2563eb}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;padding:8px 13px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:500;color:#334155}
+.btn:hover{background:#f8f9fb;border-color:#dbe0e8}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.solid:hover{background:#0c665f}
+.btn.acc{border-color:#bfe3dc;color:var(--accent);background:var(--accent-soft)}
+.btn.tiny{padding:5px 9px;font-size:12px;border-radius:8px}
 .btn.block{width:100%;justify-content:center;padding:12px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-/* ---- receipt ---- */
-.receipt{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:18px 20px;box-shadow:0 1px 0 #dfd6c2;position:relative}
-.receipt:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:repeating-linear-gradient(90deg,var(--ink) 0 14px,transparent 14px 22px)}
-.rline{display:flex;justify-content:space-between;baseline;padding:7px 0;border-bottom:1px dotted #cfc5ae;font-size:15px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+/* receipt */
+.receipt{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.receipt:before{display:none}
+.rline{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f2f6;font-size:14px}
 .rline:last-child{border-bottom:0}
-.rline span:first-child{color:#4b463a}
-.rtotal{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:10px;padding-top:12px;font-size:19px}
-.rtotal b{font-size:24px}
-/* ---- list pages ---- */
-.item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-bottom:8px}
-.item .l b{font-size:17px;font-weight:normal}
+.rline span:first-child{color:var(--muted)}
+.rtotal{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:15px}
+.rtotal b{font-size:22px;font-weight:650}
+/* list pages */
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:8px}
+.item .l b{font-size:15px;font-weight:600}
 .item .l span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .item .r{text-align:right}
-.item .r .sum{font-size:19px}
-.item .r .sum.red{color:var(--accent)}
-/* ---- inputs ---- */
-label.f{display:block;font:11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-input,select,textarea{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:8px 2px;outline:none;border-radius:0}
-input:focus,select:focus{border-bottom-color:var(--accent)}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px}
+.item .r .sum{font-size:17px;font-weight:650}
+.item .r .sum.red{color:var(--bad)}
+/* inputs */
+label.f{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;padding:9px 11px;outline:none;border-radius:10px;font-size:14px}
+input:focus,select:focus,textarea:focus{border-color:#9fd3cb;box-shadow:0 0 0 3px rgba(15,118,110,.1)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .frow1{margin-bottom:12px}
-/* ---- modal (sheet from bottom on mobile, paper card on desktop) ---- */
-.modal{position:fixed;inset:0;background:rgba(27,26,21,.45);display:flex;align-items:flex-end;justify-content:center;z-index:100;overflow:auto}
-.modal .box{background:var(--sheet);border:1px solid var(--ink);border-bottom:0;border-radius:14px 14px 0 0;max-width:560px;width:100%;padding:22px 20px 26px;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
-.modal h3{font-size:22px;margin-bottom:14px}
-@media(min-width:640px){ .modal{align-items:center;padding:5vh 14px} .modal .box{border-bottom:1px solid var(--ink);border-radius:6px} }
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);background:#1b1a15;color:var(--sheet);padding:9px 14px;border-radius:4px;font:13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0;pointer-events:none;transition:.2s;z-index:200}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.35);display:flex;align-items:flex-end;justify-content:center;z-index:100;overflow:auto}
+.modal .box{background:#fff;border-radius:20px 20px 0 0;max-width:560px;width:100%;padding:22px 20px 26px;box-shadow:0 -10px 40px rgba(0,0,0,.15)}
+.modal h3{font-size:17px;margin-bottom:14px}
+@media(min-width:640px){.modal{align-items:center;padding:5vh 14px}.modal .box{border-radius:18px}}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);background:#111827;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:200}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-/* ---- analytics table ---- */
-table.piv{width:100%;border-collapse:collapse;background:var(--sheet);border:1px solid var(--line)}
-table.piv th,table.piv td{padding:8px 9px;font-size:12px;border-bottom:1px solid #efe8da;text-align:right;white-space:nowrap}
-table.piv th{background:#f6f1e4;font:10px/1.2 -apple-system,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
-table.piv th:first-child,table.piv td:first-child{text-align:left;position:sticky;left:0;background:var(--sheet);z-index:1}
-table.piv tfoot td{font-weight:bold;border-top:1px solid var(--ink)}
+/* analytics table */
+table.piv{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+table.piv th,table.piv td{padding:9px 9px;font-size:12px;border-bottom:1px solid #f1f2f6;text-align:right;white-space:nowrap}
+table.piv th{background:#fafbfc;font-size:11px;font-weight:600;color:var(--muted)}
+table.piv th:first-child,table.piv td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
+table.piv th:first-child{background:#fafbfc}
+table.piv tfoot td{font-weight:600;border-top:1px solid var(--line)}
 .bars{display:flex;align-items:flex-end;gap:5px;height:130px;margin-top:14px}
 .bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
 .bars .tr{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
-.bars .fl{width:70%;max-width:22px;background:var(--accent);border-radius:2px 2px 0 0}
-.bars .cap{font:9px/1 sans-serif;color:var(--muted)}
-/* ---- public book ---- */
-body.public .dock, body.public .masthead{display:none}
-body.public{background:radial-gradient(700px 400px at 50% -10%,#faf4e6 0%,var(--paper) 60%)}
+.bars .fl{width:70%;max-width:22px;background:#99d5cc;border-radius:4px 4px 0 0}
+.bars .cap{font-size:9px;color:var(--muted)}
+/* public book */
+body.public .dock,body.public .masthead{display:none}
+body.public{background:linear-gradient(180deg,#f0faf8 0,#f4f5f7 260px)}
 .bookwrap{max-width:520px;margin:5vh auto;padding:0 16px}
-.bookcard{background:var(--sheet);border:1px solid var(--ink);border-radius:6px;padding:26px 22px}
-.bookcard h1{font-size:30px;margin:6px 0 4px}
+.bookcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;box-shadow:0 10px 30px rgba(16,24,40,.06)}
+.bookcard h1{font-size:24px;margin:6px 0 4px;letter-spacing:-.3px}
 /* print */
 #print-area{display:none}
 @media print{
@@ -132,6 +133,7 @@ body.public{background:radial-gradient(700px 400px at 50% -10%,#faf4e6 0%,var(--
   #print-area table{width:100%;border-collapse:collapse}
   #print-area th,#print-area td{border:1px solid #000;padding:5px;text-align:left}
 }
+@media(max-width:600px){.frow{grid-template-columns:1fr}.strip > div{min-width:calc(50% - 5px)}}
 </style>
 </head>
 <body>
@@ -227,7 +229,7 @@ const MON=['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Се�
 const MON_FULL=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
 
 /* ================= derived ================= */
-function debtors(){const m=new Map();for(const j of state.jobs){const b=bal(j);if(b<=0.5)continue;const k=j.customer||'—';if(!m.has(k))m.set(k,{name:k,debt:0,count:0,jobs:[]});const o=m.get(k);o.debt+=b;o.count++;o.jobs.push(j);}return [...m.values()].sort((a,b)=>b.debt-a.debt);}
+function debtors(){const m=new Map();for(const j of state.jobs){const b=bal(j);if(b<=0.5)continue;const k=j.customer||'не вказано';if(!m.has(k))m.set(k,{name:k,debt:0,count:0,jobs:[]});const o=m.get(k);o.debt+=b;o.count++;o.jobs.push(j);}return [...m.values()].sort((a,b)=>b.debt-a.debt);}
 function cashSummary(date){
   const jobs=state.jobs.filter(j=>j.date===date), exps=state.expenses.filter(e=>e.date===date), pays=state.payments.filter(p=>p.date===date);
   const revenue=sum(jobs,j=>j.amount);
@@ -252,7 +254,7 @@ function saveBooking(data,id){
   save(); render(); toast(id?'Заявку оновлено':'Заявку додано');
 }
 function acceptPayment(customer,amount,date,form){
-  const open=state.jobs.filter(j=>(j.customer||'—')===customer&&bal(j)>0).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const open=state.jobs.filter(j=>(j.customer||'не вказано')===customer&&bal(j)>0).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   let left=amount; const alloc=[];
   for(const j of open){ if(left<=0)break; const t=Math.min(bal(j),left); j.paid=(j.paid||0)+t; j.paidDate=date; left-=t; alloc.push({id:j.id,sum:t}); }
   if(alloc.length) state.payments.push({id:uid('ОП'),date,customer,amount:amount-left,form,alloc});
@@ -261,7 +263,8 @@ function acceptPayment(customer,amount,date,form){
 }
 
 /* ================= ui state & routing ================= */
-const ui={route:(location.hash.replace('#/','')||'feed').split('/')[0],sub:'', date:todayISO(), bookingsAll:false, year:''};
+const ui={route:(location.hash.replace('#/','')||'feed').split('/')[0],sub:'', date:todayISO(), year:'',
+  works:{q:'',from:'',to:'',form:'',worker:''}, expenses:{from:'',to:'',cat:''}, salary:{from:'',to:''}, reports:{preset:'all',from:'',to:''}, refTab:'price'};
 function go(r,sub){ location.hash='#/'+r+(sub?'/'+sub:''); }
 
 function render(){
@@ -272,10 +275,10 @@ function render(){
   const dt=new Date();
   document.getElementById('dateline').textContent = ui.route==='book' ? '' : (dt.getDate()+' '+MON_FULL[dt.getMonth()]+' '+dt.getFullYear());
   const dock=[['feed','Стрічка','M4 6h16M4 12h16M4 18h10'],['bookings','Записи','M4 5h16v15H4zM8 3v4M16 3v4M4 11h16'],['cash','Каса','M3 7h18v10H3zM7 12h.01M12 12h6'],['debts','Борги','M3 7h18v12H3zM3 7l9-4 9 4M16 13h2'],['more','Ще','M6 12h.01M12 12h.01M18 12h.01']];
-  document.getElementById('dock').innerHTML = ui.route==='book' ? '' : dock.map(([k,l,p])=>`<button data-go="${k}" class="${ui.route===k||(k==='more'&&['more','analytics','price','settings','expenses'].includes(ui.route))?'on':''}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</button>`).join('');
-  const views={feed:viewFeed,bookings:viewBookings,cash:viewCash,debts:viewDebts,expenses:viewExpenses,more:viewMore,analytics:viewAnalytics,price:viewPrice,settings:viewSettings,book:viewBook};
+  document.getElementById('dock').innerHTML = ui.route==='book' ? '' : dock.map(([k,l,p])=>`<button data-go="${k}" class="${ui.route===k||(k==='more'&&['more','analytics','price','settings','expenses','works','reports','salary','refs'].includes(ui.route))?'on':''}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</button>`).join('');
+  const views={feed:viewFeed,bookings:viewBookings,cash:viewCash,debts:viewDebts,expenses:viewExpenses,more:viewMore,analytics:viewAnalytics,price:viewPrice,settings:viewSettings,book:viewBook,works:viewWorks,reports:viewReports,salary:viewSalary,refs:viewRefs};
   document.getElementById('screen').innerHTML=(views[ui.route]||viewFeed)();
-  window.scrollTo(0,0);
+  if(ui.keepScroll){ ui.keepScroll=false; } else window.scrollTo(0,0);
 }
 
 /* ================= views ================= */
@@ -364,9 +367,10 @@ function viewCash(){
   <h2 class="title">Каса</h2>
   <div class="sub">Звіт виконаних робіт за день</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <button class="btn tiny" data-act="day-prev">‹ попередній</button>
+    <button class="btn tiny" data-act="day-prev">‹</button>
     <b class="mono">${fmtD(date)}</b>
-    <button class="btn tiny" data-act="day-next">наступний ›</button>
+    <button class="btn tiny" data-act="day-next">›</button>
+    ${date!==todayISO()?`<button class="btn tiny" data-act="day-today">сьогодні</button>`:''}
   </div>
   <div class="strip">
     <div><div class="l">Виручка</div><div class="v mono">${fmtN(c.revenue)}</div></div>
@@ -400,44 +404,62 @@ function viewCash(){
 
 function viewDebts(){
   const ds=debtors(); const total=sum(ds,d=>d.debt);
+  const advFor=name=>sum(state.advances.filter(a=>a.customer===name),a=>a.amount);
   return `
   <h2 class="title">Борги</h2>
+  <div class="sub">Розрахунок з клієнтами · оплата закриває найстаріші роботи (FIFO)</div>
   <div class="strip">
     <div><div class="l">Загальний борг</div><div class="v mono red">${fmtN(total)}</div></div>
     <div><div class="l">Боржників</div><div class="v mono">${ds.length}</div></div>
+    <div><div class="l">Найбільший борг</div><div class="v mono">${fmtN(ds[0]?ds[0].debt:0)}</div></div>
   </div>
   ${ds.length?ds.map(d=>`
-    <div class="item">
-      <div class="l"><b>${esc(d.name)}</b><span>${d.count} неоплат. робіт</span></div>
-      <div class="r" style="display:flex;align-items:center;gap:10px">
-        <span class="sum mono red">${fmtN(d.debt)}</span>
-        <button class="btn tiny" data-pay="${esc(d.name)}">Оплата</button>
-        <button class="btn tiny" data-report="${esc(d.name)}">Звіт</button>
+    <div class="ledger" style="margin-bottom:10px">
+      <div class="entry">
+        <div class="l"><b>${esc(d.name)}${d.name==='не вказано'?' <span class="tag w">заповнити</span>':''}</b><span>${d.count} неоплат. робіт${advFor(d.name)?' · аванс '+fmtN(advFor(d.name))+' ₴':''}</span></div>
+        <div class="r" style="display:flex;align-items:center;gap:8px">
+          <span class="s mono" style="color:var(--bad)">${fmtN(d.debt)}</span>
+          <button class="btn tiny" data-pay="${esc(d.name)}">Оплата</button>
+          <button class="btn tiny" data-report="${esc(d.name)}">Звіт</button>
+        </div>
       </div>
+      <details style="padding:0 16px 10px"><summary style="cursor:pointer;color:var(--muted);font-size:12px;padding:8px 0">Показати роботи (${d.jobs.length})</summary>
+        ${d.jobs.map(j=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #f1f2f6;font-size:13px"><span>${fmtD(j.date)} · ${esc(j.work)}</span><span class="mono" style="color:var(--bad)">${fmtN(bal(j))}</span></div>`).join('')}
+      </details>
     </div>`).join(''):`<div class="item" style="justify-content:center;color:var(--muted)">Боргів немає</div>`}
   <div class="sechead"><h3>Останні оплати</h3></div>
-  ${state.payments.length?`<div class="ledger">${[...state.payments].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8).map(p=>`
-    <div class="entry"><div class="l"><b>${esc(p.customer)}</b><span>${fmtD(p.date)} · ${esc(p.form)}</span></div><div class="r"><div class="s mono">+ ${fmtN(p.amount)}</div></div></div>`).join('')}</div>`:`<div class="item" style="justify-content:center;color:var(--muted)">Оплат ще не було</div>`}`;
+  ${state.payments.length?`<div class="ledger">${[...state.payments].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,12).map(p=>`
+    <div class="entry"><div class="l"><b>${esc(p.customer)}</b><span>${fmtD(p.date)} · ${esc(p.form)} · закрито робіт: ${(p.alloc||[]).length}</span></div><div class="r"><div class="s mono" style="color:var(--ok)">+ ${fmtN(p.amount)}</div></div></div>`).join('')}</div>`:`<div class="item" style="justify-content:center;color:var(--muted)">Оплат ще не було</div>`}`;
 }
 
 function viewExpenses(){
-  const rows=[...state.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,60);
-  const total=sum(state.expenses,e=>e.amount);
+  const f=ui.expenses;
+  const inR=(d)=> (!f.from||d>=f.from)&&(!f.to||d<=f.to);
+  const all=[...state.expenses].filter(e=>inR(e.date)&&(!f.cat||e.category===f.cat)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const total=sum(all,e=>e.amount);
   return `
   <h2 class="title">Витрати</h2>
-  <div class="sub">Усього: <b class="mono">${fmt(total)}</b></div>
+  <div class="sub">За фільтром: <b class="mono">${fmt(total)}</b></div>
   <div class="actions"><button class="btn solid" data-act="add-expense">+ Витрата</button></div>
-  <div class="ledger">${rows.map(e=>`
-    <div class="entry"><div class="l"><b>${esc(e.description)}</b><span>${fmtD(e.date)} · ${esc(e.category)}${e.status!=='підтверджено'?' · на перевірці':''}</span></div>
-    <div class="r"><div class="s mono">− ${fmtN(e.amount)}</div><span class="tag n">${esc(e.form||'НАЛ')}</span></div></div>`).join('')}</div>`;
+  <div class="actions" style="margin-top:0">
+    <input type="date" id="e-from" value="${f.from}" style="width:150px"><input type="date" id="e-to" value="${f.to}" style="width:150px">
+    <select id="e-cat" style="width:180px"><option value="">Всі категорії</option>${state.categories.map(c=>`<option ${f.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+  </div>
+  ${all.length?`<div class="ledger">${all.slice(0,120).map(e=>`
+    <div class="entry"><div class="l"><b>${esc(e.description)}</b><span>${fmtD(e.date)} · ${esc(e.category)} · ${esc(e.form||'НАЛ')}</span></div>
+    <div class="r" style="display:flex;align-items:center;gap:8px"><span class="s mono">− ${fmtN(e.amount)}</span>
+      ${e.status==='підтверджено'?'<span class="tag ok">підтв.</span>':`<button class="btn tiny" data-exp-ok="${e.id}">✓</button>`}
+      <button class="btn tiny" data-exp-del="${e.id}">✕</button></div></div>`).join('')}</div>`:`<div class="item" style="justify-content:center;color:var(--muted)">Витрат немає</div>`}`;
 }
 
 function viewMore(){
-  const items=[['expenses','Витрати','Чеки, матеріали, оренда'],['analytics','Аналітика витрат','Статті по місяцях і роках'],['price','Прайс','Послуги та ціни'],['settings','Налаштування','Телефон, дані, експорт']];
+  const items=[['works','Журнал робіт','Пошук, фільтри, CSV'],['expenses','Витрати','Чеки, матеріали, оренда'],['reports','Звіти','Період, розрізи, оборот'],['salary','Зарплата','Відсоток від виручки по змінах'],['analytics','Аналітика витрат','Статті по місяцях і роках'],['refs','Довідники','Прайс, клієнти, майстри, категорії'],['settings','Налаштування','Телефон, дані, експорт']];
   return `
   <h2 class="title">Ще</h2>
-  ${items.map(([r,t,s])=>`<div class="item" data-go="${r}" style="cursor:pointer"><div class="l"><b>${t}</b><span>${s}</span></div><div class="r mono">→</div></div>`).join('')}
-  <div class="item" data-act="copy-book-link" style="cursor:pointer"><div class="l"><b>Посилання для клієнта</b><span>форма запису #/book</span></div><div class="r mono">→</div></div>`;
+  <div class="sub">Усі розділи обліку</div>
+  ${items.map(([r,t,sub])=>`<div class="item" data-go="${r}" style="cursor:pointer"><div class="l"><b>${t}</b><span>${sub}</span></div><div class="r muted">→</div></div>`).join('')}
+  <div class="item" data-act="copy-book-link" style="cursor:pointer"><div class="l"><b>Посилання для клієнта</b><span>форма запису</span></div><div class="r muted">→</div></div>
+  <div class="item" data-go="book" style="cursor:pointer"><div class="l"><b>Відкрити форму запису</b><span>сторінка для клієнта</span></div><div class="r muted">→</div></div>`;
 }
 
 function viewAnalytics(){
@@ -478,7 +500,8 @@ function viewSettings(){
   const s=state.settings;
   return `
   <h2 class="title">Налаштування</h2>
-  <div class="frow1"><label class="f">Телефон для запису</label><input id="set-phone" value="${esc(s.phone||'')}" placeholder="+380..."></div>
+  <div class="frow"><div><label class="f">Телефон для запису</label><input id="set-phone" value="${esc(s.phone||'')}" placeholder="+380..."></div>
+    <div><label class="f">Відсоток ЗП, %</label><input id="set-pct" type="number" min="0" max="100" value="${s.pct||30}"></div></div>
   <div class="frow1"><label class="f">Посилання для клієнта</label><input readonly value="${esc(location.href.split('#')[0]+'#/book')}" onclick="this.select()"></div>
   <div class="actions"><button class="btn solid" data-act="save-settings">Зберегти</button></div>
   <div class="rule"></div>
@@ -504,6 +527,147 @@ function viewBook(){
     </form>
     <div id="book-result" style="margin-top:14px"></div>
   </div></div>`;
+}
+
+
+/* ============ журнал (паритет с прототипом 2) ============ */
+function worksFiltered(){
+  const f=ui.works, q=(f.q||'').toLowerCase();
+  return state.jobs.filter(j=>inRangeJ(j.date,f.from,f.to)&&(!f.form||j.form===f.form)&&(!f.worker||j.worker===f.worker)&&(!q||((j.work||'')+' '+(j.customer||'')+' '+(j.car||'')+' '+(j.note||'')).toLowerCase().includes(q)))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.id||'').localeCompare(a.id||''));
+}
+function inRangeJ(d,f,t){return (!f||d>=f)&&(!t||d<=t);}
+function viewWorks(){
+  const rows=worksFiltered(), f=ui.works;
+  const total=sum(rows,j=>j.amount), paid=sum(rows,j=>j.paid||0);
+  return `
+  <h2 class="title">Журнал робіт</h2>
+  <div class="sub">Усі виконані роботи · ${rows.length} шт · ${fmt(total)}</div>
+  <div class="actions">
+    <button class="btn solid" data-act="add-job">+ Робота</button>
+    <button class="btn" data-act="export-csv">Експорт CSV</button>
+    <button class="btn" data-act="reset-works">Скинути фільтри</button>
+  </div>
+  <div class="actions" style="margin-top:0">
+    <input type="search" id="w-q" placeholder="Пошук: робота, клієнт, авто" value="${esc(f.q)}" style="flex:1 1 220px">
+    <input type="date" id="w-from" value="${f.from}" style="width:150px"><input type="date" id="w-to" value="${f.to}" style="width:150px">
+    <select id="w-form" style="width:120px"><option value="">Всі форми</option>${['НАЛ','Б/Н','КАСКО','БОРГ'].map(x=>`<option ${f.form===x?'selected':''}>${x}</option>`).join('')}</select>
+    <select id="w-worker" style="width:150px"><option value="">Всі майстри</option>${state.workers.map(w=>`<option ${f.worker===w.name?'selected':''}>${esc(w.name)}</option>`).join('')}</select>
+  </div>
+  ${rows.length?`<div class="ledger">${rows.map(j=>`
+    <div class="entry">
+      <div class="l"><b>${esc(j.work)}</b><span>${fmtD(j.date)} · ${esc(j.car||'—')} · ${esc(j.customer)}${j.worker?' · '+esc(j.worker):''}</span></div>
+      <div class="r" style="display:flex;align-items:center;gap:8px">
+        <span class="s mono">${fmtN(j.amount)}</span><span class="tag ${formTag(j.form)}">${esc(j.form)}</span>
+        <button class="btn tiny" data-edit="${j.id}">✎</button><button class="btn tiny" data-del="${j.id}">✕</button></div>
+    </div>`).join('')}</div>`:`<div class="item" style="justify-content:center;color:var(--muted)">Нічого не знайдено</div>`}
+  <div class="item" style="margin-top:10px"><div class="l"><b>Разом</b><span>${rows.length} робіт</span></div><div class="r"><span class="sum mono">${fmt(total)}</span><span style="display:block;color:var(--muted);font-size:12px">борг ${fmt(total-paid)}</span></div></div>`;
+}
+
+function exportCSV(){
+  const rows=worksFiltered();
+  const head=['ID','Дата','Робота','Машина','Клієнт','Сума','Форма','Оплачено','Дата оплати','Майстер','Примітка'];
+  const csv=[head.join(';')].concat(rows.map(j=>[j.id,j.date,j.work,j.car||'',j.customer,j.amount,j.form,j.paid||0,j.paidDate||'',j.worker,j.note||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';'))).join('\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='zhurnal-'+todayISO()+'.csv'; a.click();
+  toast('CSV завантажено');
+}
+
+/* ============ звіти за період ============ */
+function applyPreset(p){
+  const r=ui.reports; r.preset=p;
+  if(p==='all'){ r.from=''; r.to=''; return; }
+  if(p==='last'){ const ds=state.jobs.map(j=>j.date).filter(Boolean).sort(); const last=ds[ds.length-1]||''; r.from=last; r.to=last; return; }
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  const d=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(p==='month'){ r.from=d(new Date(y,m,1)); r.to=d(new Date(y,m+1,0)); }
+  if(p==='prev'){ r.from=d(new Date(y,m-1,1)); r.to=d(new Date(y,m,0)); }
+  if(p==='30'){ r.from=d(new Date(now.getTime()-29*86400000)); r.to=d(now); }
+  if(p==='year'){ r.from=d(new Date(y,0,1)); r.to=d(new Date(y,11,31)); }
+}
+function viewReports(){
+  const r=ui.reports;
+  const jobs=state.jobs.filter(j=>inRangeJ(j.date,r.from,r.to));
+  const exps=state.expenses.filter(e=>inRangeJ(e.date,r.from,r.to));
+  const total=sum(jobs,j=>j.amount), paid=sum(jobs,j=>j.paid||0), expTotal=sum(exps,e=>e.amount);
+  const byForm={}, byWorker={};
+  jobs.forEach(j=>{ byForm[j.form]=(byForm[j.form]||0)+j.amount; byWorker[j.worker||'—']=(byWorker[j.worker||'—']||0)+j.amount; });
+  const presets=[['all','Весь час'],['last','Остання зміна'],['month','Цей місяць'],['prev','Минулий місяць'],['30','30 днів'],['year','Цей рік']];
+  const maxF=Math.max(1,...Object.values(byForm));
+  return `
+  <h2 class="title">Звіти</h2>
+  <div class="sub">Період, розрізи, оборот</div>
+  <div class="actions">${presets.map(([k,l])=>`<button class="btn tiny ${r.preset===k?'solid':''}" data-act="preset" data-preset="${k}">${l}</button>`).join('')}
+    <button class="btn tiny" data-act="print-report">Друк</button></div>
+  <div class="actions" style="margin-top:0">
+    <input type="date" id="r-from" value="${r.from}" style="width:150px"><input type="date" id="r-to" value="${r.to}" style="width:150px">
+  </div>
+  <div class="strip">
+    <div><div class="l">Виручка</div><div class="v mono">${fmtN(total)}</div></div>
+    <div><div class="l">Оплачено</div><div class="v mono green">${fmtN(paid)}</div></div>
+    <div><div class="l">Борг</div><div class="v mono red">${fmtN(total-paid)}</div></div>
+    <div><div class="l">Витрати</div><div class="v mono">${fmtN(expTotal)}</div></div>
+  </div>
+  <div class="sechead"><h3>По формі оплати</h3></div>
+  <div class="ledger">${Object.entries(byForm).length?Object.entries(byForm).map(([k,v])=>`<div class="entry"><div class="l"><b>${esc(k)}</b></div><div class="r"><span class="s mono">${fmtN(v)}</span></div></div>`).join(''):`<div class="entry" style="color:var(--muted)">Немає даних</div>`}</div>
+  <div class="sechead"><h3>По майстрах</h3></div>
+  <div class="ledger">${Object.entries(byWorker).length?Object.entries(byWorker).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="entry"><div class="l"><b>${esc(k)}</b></div><div class="r"><span class="s mono">${fmtN(v)}</span></div></div>`).join(''):`<div class="entry" style="color:var(--muted)">Немає даних</div>`}</div>
+  <div class="sechead"><h3>Оборот</h3></div>
+  <div class="receipt">
+    <div class="rline"><span>Доходи</span><span class="mono">${fmtN(total)}</span></div>
+    <div class="rline"><span>Витрати</span><span class="mono">${fmtN(expTotal)}</span></div>
+    <div class="rtotal"><span>Сальдо</span><b class="mono" style="color:${total-expTotal>=0?'var(--ok)':'var(--bad)'}">${fmtN(total-expTotal)} ₴</b></div>
+  </div>`;
+}
+function printReport(){
+  const r=ui.reports;
+  const jobs=state.jobs.filter(j=>inRangeJ(j.date,r.from,r.to)).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const total=sum(jobs,j=>j.amount), paid=sum(jobs,j=>j.paid||0);
+  printArea(`<h2>ЗВІТ ЗА ПЕРІОД</h2><div>${r.from?fmtD(r.from):'початок'} — ${r.to?fmtD(r.to):'сьогодні'} · робіт: ${jobs.length}</div>
+    <table><tr><th>Дата</th><th>Робота</th><th>Авто</th><th>Клієнт</th><th>Сума</th><th>Форма</th><th>Оплачено</th><th>Майстер</th></tr>
+    ${jobs.map(j=>`<tr><td>${fmtD(j.date)}</td><td>${esc(j.work)}</td><td>${esc(j.car||'')}</td><td>${esc(j.customer)}</td><td>${fmtN(j.amount)}</td><td>${esc(j.form)}</td><td>${j.paid?fmtN(j.paid):''}</td><td>${esc(j.worker)}</td></tr>`).join('')}
+    <tr><td colspan="4"><b>Разом</b></td><td><b>${fmtN(total)}</b></td><td colspan="3">Оплачено ${fmtN(paid)}</td></tr></table>`);
+}
+
+/* ============ зарплата ============ */
+function viewSalary(){
+  const f=ui.salary;
+  const jobs=state.jobs.filter(j=>inRangeJ(j.date,f.from,f.to));
+  const pct=Number(state.settings.pct)||0;
+  const by={};
+  jobs.forEach(j=>{const d=by[j.date]=by[j.date]||{rev:0,workers:new Set()}; d.rev+=j.amount||0; if(j.worker)d.workers.add(j.worker);});
+  const rows=Object.keys(by).sort().reverse().map(date=>{const v=by[date]; const w=[...v.workers]; const people=Math.max(1,w.length); const pool=v.rev*pct/100; return {date,rev:v.rev,people,pool,per:pool/people,workers:w};});
+  const totalRev=sum(rows,r=>r.rev), totalPool=sum(rows,r=>r.pool);
+  return `
+  <h2 class="title">Зарплата</h2>
+  <div class="sub">Відсоток: <b>${pct}%</b> · змінюється в налаштуваннях</div>
+  <div class="actions" style="margin-top:0">
+    <input type="date" id="s-from" value="${f.from}" style="width:150px"><input type="date" id="s-to" value="${f.to}" style="width:150px">
+  </div>
+  <div class="strip">
+    <div><div class="l">Виручка</div><div class="v mono">${fmtN(totalRev)}</div></div>
+    <div><div class="l">Фонд ЗП (${pct}%)</div><div class="v mono green">${fmtN(totalPool)}</div></div>
+    <div><div class="l">Змін</div><div class="v mono">${rows.length}</div></div>
+  </div>
+  ${rows.length?`<div class="ledger">${rows.map(r=>`
+    <div class="entry"><div class="l"><b>${fmtD(r.date)}</b><span>${esc(r.workers.join(', ')||'—')} · ${r.people} люд.</span></div>
+    <div class="r"><span class="s mono">${fmtN(r.per)}</span><span style="display:block;color:var(--muted);font-size:12px">фонд ${fmtN(r.pool)}</span></div></div>`).join('')}</div>`:`<div class="item" style="justify-content:center;color:var(--muted)">Немає даних</div>`}`;
+}
+
+/* ============ довідники ============ */
+function viewRefs(){
+  const tab=ui.refTab||'price';
+  const tabs=[['price','Прайс'],['customers','Клієнти'],['workers','Майстри'],['categories','Категорії']];
+  let body='';
+  if(tab==='price') body=`<div class="actions"><button class="btn solid" data-act="add-price">+ Позиція</button></div>${state.price.length?`<div class="ledger">${state.price.map(p=>`<div class="entry"><div class="l"><b>${esc(p.name)}</b><span>${esc(p.group)}</span></div><div class="r" style="display:flex;align-items:center;gap:8px"><span class="s mono">${fmtN(p.price)}</span><button class="btn tiny" data-price-del="${esc(p.name)}">✕</button></div></div>`).join('')}</div>`:`<div class="item" style="justify-content:center;color:var(--muted)">Порожньо</div>`}`;
+  if(tab==='customers') body=`<div class="actions"><button class="btn solid" data-act="add-customer">+ Клієнт</button></div>${state.customers.map(c=>`<div class="item"><div class="l"><b>${esc(c.name)}</b><span>знижка ${c.discount||0}%</span></div><div class="r"><button class="btn tiny" data-cust-del="${esc(c.name)}">✕</button></div></div>`).join('')}`;
+  if(tab==='workers') body=`<div class="actions"><button class="btn solid" data-act="add-worker">+ Майстер</button></div>${state.workers.map(w=>`<div class="item"><div class="l"><b>${esc(w.name)}</b><span>${esc(w.role||'Майстер')}</span></div><div class="r"><button class="btn tiny" data-worker-del="${esc(w.name)}">✕</button></div></div>`).join('')}`;
+  if(tab==='categories') body=`<div class="actions"><button class="btn solid" data-act="add-category">+ Категорія</button></div>${state.categories.map(c=>`<div class="item"><div class="l"><b>${esc(c)}</b></div><div class="r"><button class="btn tiny" data-cat-del="${esc(c)}">✕</button></div></div>`).join('')}`;
+  return `
+  <h2 class="title">Довідники</h2>
+  <div class="sub">Прайс, клієнти, майстри, категорії</div>
+  <div class="actions">${tabs.map(([k,l])=>`<button class="btn tiny ${tab===k?'solid':''}" data-act="reftab" data-tab="${k}">${l}</button>`).join('')}</div>
+  ${body}`;
 }
 
 /* ================= modals ================= */
@@ -609,6 +773,11 @@ function payModal(name){
     });
 }
 
+function simpleModal(title,fields,onSubmit){
+  openModal(`<h3>${esc(title)}</h3><form id="sm-form">${fields.map(([label,name])=>`<div class="frow1"><label class="f">${esc(label)}</label><input name="${name}"></div>`).join('')}<div class="actions"><button type="button" class="btn" data-act="modal-close">Скасувати</button><button class="btn solid">Додати</button></div></form>`,root=>{
+    root.querySelector('#sm-form').addEventListener('submit',e=>{e.preventDefault(); const fd=new FormData(e.target); const o={}; fd.forEach((v,k)=>o[k]=String(v).trim()); onSubmit(o); closeModal();});
+  });
+}
 /* ================= print ================= */
 function printArea(html){document.getElementById('print-area').innerHTML=html;window.print();}
 function printDay(){
@@ -625,7 +794,7 @@ function printDay(){
     <p style="margin-top:18px">Майстер: ____________ &nbsp;&nbsp; Власник: ____________</p>`);
 }
 function printContractor(name){
-  const jobs=state.jobs.filter(j=>(j.customer||'—')===name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const jobs=state.jobs.filter(j=>(j.customer||'не вказано')===name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const tot=sum(jobs,j=>j.amount), paid=sum(jobs,j=>j.paid||0);
   printArea(`<h2>ЗВІТ ВИКОНАНИХ РОБІТ</h2><div>${esc(name)} · станом на ${fmtD(todayISO())}</div>
     <table><tr><th>Дата</th><th>Робота</th><th>Авто</th><th>Сума</th><th>Форма</th><th>Оплачено</th><th>Дата оплати</th><th>Майстер</th></tr>
@@ -640,7 +809,7 @@ function printBookings(){
 
 /* ================= events ================= */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-go],[data-act],[data-bk-confirm],[data-bk-done],[data-bk-edit],[data-bk-del],[data-pay],[data-report],[data-edit],[data-del]');
+  const t=e.target.closest('[data-go],[data-act],[data-bk-confirm],[data-bk-done],[data-bk-edit],[data-bk-del],[data-pay],[data-report],[data-edit],[data-del],[data-exp-ok],[data-exp-del],[data-price-del],[data-cust-del],[data-worker-del],[data-cat-del]');
   if(!t) return;
   const d=t.dataset;
   if(d.go){ go(d.go); return; }
@@ -652,6 +821,15 @@ document.addEventListener('click',e=>{
   if(d.report){ printContractor(d.report); return; }
   if(d.edit){ jobModal(d.edit); return; }
   if(d.del){ const j=state.jobs.find(x=>x.id===d.del); if(j&&confirm('Видалити «'+j.work+'»?')){ state.jobs=state.jobs.filter(x=>x.id!==d.del); save(); render(); } return; }
+  if(d.expOk||d.expDel||d.priceDel||d.custDel||d.workerDel||d.catDel){
+    const act2 = d.expOk?'exp-ok':d.expDel?'exp-del':d.priceDel?'price-del':d.custDel?'cust-del':d.workerDel?'worker-del':'cat-del';
+    if(act2==='exp-ok'){ const x=state.expenses.find(z=>z.id===d.expOk); if(x){x.status='підтверджено';save();render();} return; }
+    if(act2==='exp-del'){ if(confirm('Видалити витрату?')){ state.expenses=state.expenses.filter(z=>z.id!==d.expDel); save(); render(); } return; }
+    if(act2==='price-del'){ state.price=state.price.filter(p=>p.name!==d.priceDel); save(); render(); return; }
+    if(act2==='cust-del'){ if(confirm('Видалити клієнта?')){ state.customers=state.customers.filter(c=>c.name!==d.custDel); save(); render(); } return; }
+    if(act2==='worker-del'){ if(confirm('Видалити майстра?')){ state.workers=state.workers.filter(w=>w.name!==d.workerDel); save(); render(); } return; }
+    if(act2==='cat-del'){ if(confirm('Видалити категорію?')){ state.categories=state.categories.filter(c=>c!==d.catDel); save(); render(); } return; }
+  }
   const act=d.act;
   if(act==='add-booking') bookingModal(null);
   if(act==='add-job') jobModal(null);
@@ -659,22 +837,54 @@ document.addEventListener('click',e=>{
   if(act==='modal-close') closeModal();
   if(act==='print-day') printDay();
   if(act==='print-bookings') printBookings();
+  if(act==='day-today'){ ui.date=todayISO(); render(); }
   if(act==='day-prev'){ ui.date=isoShiftBy(ui.date,-1); render(); }
   if(act==='day-next'){ ui.date=isoShiftBy(ui.date,1); render(); }
   if(act==='open-cash'){ go('cash'); }
   if(act==='copy-book-link'){ const url=location.href.split('#')[0]+'#/book'; navigator.clipboard?.writeText(url).then(()=>toast('Посилання скопійовано')).catch(()=>prompt('Посилання:',url)); }
   if(act==='an-year'){ ui.year=d.year; render(); }
-  if(act==='save-settings'){ state.settings.phone=document.getElementById('set-phone').value.trim(); save(); toast('Збережено'); }
+  if(act==='save-settings'){ state.settings.phone=document.getElementById('set-phone').value.trim(); state.settings.pct=Math.max(0,Math.min(100,Number(document.getElementById('set-pct').value)||0)); save(); toast('Збережено'); render(); }
   if(act==='export-json'){ const blob=new Blob([JSON.stringify(state)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='drive-backup-'+todayISO()+'.json'; a.click(); }
   if(act==='import-json'){ const inp=document.createElement('input'); inp.type='file'; inp.accept='.json'; inp.onchange=()=>{const f=inp.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const s=JSON.parse(r.result); if(!Array.isArray(s.jobs))throw new Error('не схоже на журнал'); state=s; save(); render(); toast('Імпортовано');}catch(err){toast('Помилка: '+err.message);} }; r.readAsText(f);}; inp.click(); }
   if(act==='reset-demo'){ if(confirm('Скинути до демо?')){ state=fresh(); save(); render(); } }
+  if(act==='export-csv') exportCSV();
+  if(act==='reset-works'){ ui.works={q:'',from:'',to:'',form:'',worker:''}; render(); }
+  if(act==='preset'){ applyPreset(d.preset); render(); }
+  if(act==='print-report') printReport();
+  if(act==='reftab'){ ui.refTab=d.tab; render(); }
+  if(act==='exp-ok'){ const x=state.expenses.find(z=>z.id===d.expOk); if(x){x.status='підтверджено';save();render();} }
+  if(act==='exp-del'){ if(confirm('Видалити витрату?')){ state.expenses=state.expenses.filter(z=>z.id!==d.expDel); save(); render(); } }
+  if(act==='price-del'){ state.price=state.price.filter(p=>p.name!==d.priceDel); save(); render(); }
+  if(act==='cust-del'){ state.customers=state.customers.filter(c=>c.name!==d.custDel); save(); render(); }
+  if(act==='worker-del'){ state.workers=state.workers.filter(w=>w.name!==d.workerDel); save(); render(); }
+  if(act==='cat-del'){ state.categories=state.categories.filter(c=>c!==d.catDel); save(); render(); }
+  if(act==='add-price') simpleModal('Нова позиція прайсу',[['Назва','name'],['Ціна, ₴','price'],['Група','group']],o=>{ if(!o.name||!o.price)return; state.price.push({name:o.name,price:Number(o.price)||0,group:o.group||'Додатково'}); save(); render(); });
+  if(act==='add-customer') simpleModal('Новий клієнт',[['Назва','name'],['Знижка, %','discount']],o=>{ if(!o.name)return; state.customers.push({name:o.name,discount:Number(o.discount)||0}); save(); render(); });
+  if(act==='add-worker') simpleModal('Новий майстер',[['ПІБ','name']],o=>{ if(!o.name)return; state.workers.push({name:o.name,role:'Майстер'}); save(); render(); });
+  if(act==='add-category') simpleModal('Нова категорія',[['Назва','name']],o=>{ if(!o.name)return; if(!state.categories.includes(o.name)) state.categories.push(o.name); save(); render(); });
 });
 function isoShiftBy(iso,n){ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
 window.addEventListener('hashchange',render);
 
 /* input handlers via delegation */
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='w-q'){ ui.works.q=e.target.value; ui.keepScroll=true; render(); const i=document.getElementById('w-q'); if(i){i.focus(); i.setSelectionRange(i.value.length,i.value.length);} }
+});
 document.addEventListener('change',e=>{
+  const id=e.target.id;
+  if(id==='w-from'){ ui.works.from=e.target.value; render(); }
+  if(id==='w-to'){ ui.works.to=e.target.value; render(); }
+  if(id==='w-form'){ ui.works.form=e.target.value; render(); }
+  if(id==='w-worker'){ ui.works.worker=e.target.value; render(); }
+  if(id==='e-from'){ ui.expenses.from=e.target.value; render(); }
+  if(id==='e-to'){ ui.expenses.to=e.target.value; render(); }
+  if(id==='e-cat'){ ui.expenses.cat=e.target.value; render(); }
+  if(id==='s-from'){ ui.salary.from=e.target.value; render(); }
+  if(id==='s-to'){ ui.salary.to=e.target.value; render(); }
+  if(id==='r-from'){ ui.reports.from=e.target.value; ui.reports.preset='custom'; render(); }
+  if(id==='r-to'){ ui.reports.to=e.target.value; ui.reports.preset='custom'; render(); }
   if(e.target.id==='cash-open'){ state.cash[ui.date]=Number(e.target.value)||0; save(); render(); toast('Залишок на початок збережено'); }
 });
 document.addEventListener('submit',e=>{
