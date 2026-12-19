@@ -206,7 +206,7 @@ function demo(){
 
 function fresh(){
   const d=demo();
-  return {v:1, settings:{shop:'Автомайстерня «Драйв»',phone:'+380 00 000 00 00',pct:30},
+  return {v:1, settings:{shop:'Автомайстерня «Драйв»',phone:'+380 00 000 00 00',pct:30,ocrUrl:'https://professor-sea-pump-modeling.trycloudflare.com'},
     jobs:d.jobs, bookings:d.bookings, expenses:d.expenses, payments:[], advances:[], cash:{},
     price:PRICE.map(p=>({...p})), workers:WORKERS.map(n=>({name:n})), categories:[...CATS], customers:CUSTOMERS.map(n=>({name:n}))};
 }
@@ -505,7 +505,8 @@ function viewSettings(){
     <div><label class="f">Відсоток ЗП, %</label><input id="set-pct" type="number" min="0" max="100" value="${s.pct||30}"></div></div>
   <div class="frow"><div><label class="f">AI-ключ для фото (OpenAI)</label><input id="set-aikey" type="password" value="${esc(s.aiKey||'')}" placeholder="sk-..."></div>
     <div><label class="f">Модель</label><input id="set-aimodel" value="${esc(s.aiModel||'gpt-4o-mini')}"></div></div>
-  <div class="sub">Ключ зберігається лише в цьому браузері. З ним сайт сам читає рукописні фото (вигляд «Фото журналу»). Без ключа — вбудований OCR, він добре читає лише друкований текст.</div>
+  <div class="frow1"><label class="f">OCR-сервер (URL, необовʼязково)</label><input id="set-ocrurl" value="${esc(s.ocrUrl||'')}" placeholder="https://...trycloudflare.com"></div>
+  <div class="sub">Якщо вказано OCR-сервер — фото розпізнає він (точніше за ключ). Ключ зберігається лише в цьому браузері. З ним сайт сам читає рукописні фото (вигляд «Фото журналу»). Без ключа — вбудований OCR, він добре читає лише друкований текст.</div>
   <div class="frow1"><label class="f">Посилання для клієнта</label><input readonly value="${esc(bookUrl())}" onclick="this.select()"></div>
   <div class="actions"><button class="btn solid" data-act="save-settings">Зберегти</button></div>
   <div class="rule"></div>
@@ -657,8 +658,24 @@ async function syncBot(){
   }catch(e){ toast('Немає даних з бота: '+e.message); }
 }
 
+async function endpointPhotoOcr(url){
+  const img=await compressPhoto(ui.photo,1600);
+  ui.photoStatus='Розпізнаю через OCR-сервер…'; render();
+  const r=await fetch(url.replace(/\/$/,'')+'/ocr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:img})});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  if(j.error) throw new Error(j.error);
+  ui.photoRows=(j.rows||[]).map(x=>({work:String(x.work||''),car:String(x.car||''),customer:String(x.customer||''),amount:Number(x.amount)||0,form:['НАЛ','Б/Н','КАСКО','БОРГ'].includes(x.form)?x.form:'НАЛ'}));
+  if(j.date) ui.photoDate=j.date;
+  if(j.worker) ui.photoWorker=j.worker;
+  ui.photoStatus='Сервер розпізнав рядків: '+ui.photoRows.length+'. Перевір і поправ.';
+  render();
+}
 async function runPhotoOcr(){
   if(!ui.photo){ toast('Спочатку вибери фото'); return; }
+  if((state.settings.ocrUrl||'').trim()){
+    try{ await endpointPhotoOcr(state.settings.ocrUrl.trim()); return; }catch(err){ toast('OCR-сервер: '+err.message+'. Пробую далі…'); }
+  }
   if((state.settings.aiKey||'').trim()){
     ui.photoStatus='Розпізнаю через AI…'; render();
     try{ await aiPhotoOcr(); return; }catch(err){ toast('AI: '+err.message+'. Пробую OCR у браузері…'); }
@@ -1008,7 +1025,7 @@ document.addEventListener('click',e=>{
   if(act==='open-cash'){ go('cash'); }
   if(act==='copy-book-link'){ const url=bookUrl(); navigator.clipboard?.writeText(url).then(()=>toast('Посилання скопійовано')).catch(()=>prompt('Посилання:',url)); }
   if(act==='an-year'){ ui.year=d.year; render(); }
-  if(act==='save-settings'){ state.settings.phone=document.getElementById('set-phone').value.trim(); state.settings.pct=Math.max(0,Math.min(100,Number(document.getElementById('set-pct').value)||0)); const k=document.getElementById('set-aikey'); if(k) state.settings.aiKey=k.value.trim(); const m=document.getElementById('set-aimodel'); if(m) state.settings.aiModel=m.value.trim(); save(); toast('Збережено'); render(); }
+  if(act==='save-settings'){ state.settings.phone=document.getElementById('set-phone').value.trim(); state.settings.pct=Math.max(0,Math.min(100,Number(document.getElementById('set-pct').value)||0)); const k=document.getElementById('set-aikey'); if(k) state.settings.aiKey=k.value.trim(); const m=document.getElementById('set-aimodel'); if(m) state.settings.aiModel=m.value.trim(); const o=document.getElementById('set-ocrurl'); if(o) state.settings.ocrUrl=o.value.trim(); save(); toast('Збережено'); render(); }
   if(act==='export-json'){ const blob=new Blob([JSON.stringify(state)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='drive-backup-'+todayISO()+'.json'; a.click(); }
   if(act==='import-json'){ const inp=document.createElement('input'); inp.type='file'; inp.accept='.json'; inp.onchange=()=>{const f=inp.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{const s=JSON.parse(r.result); if(!Array.isArray(s.jobs))throw new Error('не схоже на журнал'); state=s; save(); render(); toast('Імпортовано');}catch(err){toast('Помилка: '+err.message);} }; r.readAsText(f);}; inp.click(); }
   if(act==='reset-demo'){ if(confirm('Скинути до демо?')){ state=fresh(); save(); render(); } }
