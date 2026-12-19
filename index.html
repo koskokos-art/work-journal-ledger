@@ -549,7 +549,7 @@ function viewWorks(){
   <div class="sub">Усі виконані роботи · ${rows.length} шт · ${fmt(total)}</div>
   <div class="actions">
     <button class="btn solid" data-act="add-job">+ Робота</button>
-    <button class="btn" data-act="go-photo">📷 Фото журналу</button>
+    <button class="btn" data-act="go-photo">Фото журналу</button>
     <button class="btn" data-act="export-csv">Експорт CSV</button>
     <button class="btn" data-act="reset-works">Скинути фільтри</button>
   </div>
@@ -587,7 +587,7 @@ function viewPhoto(){
   return `<h2 class="title">Фото журналу</h2>
   <div class="sub">Завантаж фото аркуша — сайт розпізнає рядки. Далі перевір, поправ і додай у журнал.</div>
   <div class="actions">
-    <button class="btn solid" data-act="photo-pick">📷 Вибрати фото</button>
+    <button class="btn solid" data-act="photo-pick">Вибрати фото</button>
     ${ui.photo?`<button class="btn" data-act="photo-run">Розпізнати</button>`:''}
     ${ui.photoRows.length?`<button class="btn" data-act="photo-save">Додати в журнал</button>`:''}
   </div>
@@ -653,7 +653,7 @@ async function syncBot(){
         upd++;
       } else { state.jobs.push({...j}); added++; }
     }
-    save(); if(added||upd){ if(ui.route==='works'||ui.route==='feed') render(); if(added) toast(`Фото з бота: додано ${added}`); }
+    save(); if(added||upd){ if(ui.route==='works'||ui.route==='feed') render(); if(added) toast(`Додано фото: ${added}`); }
   }catch(e){ toast('Немає даних з бота: '+e.message); }
 }
 
