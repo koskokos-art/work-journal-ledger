@@ -458,6 +458,7 @@ function viewMore(){
   <h2 class="title">Ще</h2>
   <div class="sub">Усі розділи обліку</div>
   ${items.map(([r,t,sub])=>`<div class="item" data-go="${r}" style="cursor:pointer"><div class="l"><b>${t}</b><span>${sub}</span></div><div class="r muted">→</div></div>`).join('')}
+  <a class="item" href="prezentaciya.html" target="_blank" style="text-decoration:none;color:inherit"><div class="l"><b>Інструкція</b><span>презентація з усіма розділами</span></div><div class="r muted">→</div></a>
   <div class="item" data-act="copy-book-link" style="cursor:pointer"><div class="l"><b>Посилання для клієнта</b><span>book.html — копіює і показує</span></div><div class="r muted">→</div></div>
   <a class="item" href="book.html" target="_blank" style="text-decoration:none;color:inherit"><div class="l"><b>Відкрити форму запису</b><span>сторінка для клієнта</span></div><div class="r muted">→</div></a>`;
 }
